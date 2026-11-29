@@ -1,103 +1,152 @@
 import SwiftUI
+import Combine
 
 struct DashboardView: View {
     let dependencies: AppDependencies
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
+            VStack(spacing: 0) {
                 // Header
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("BlockScreen")
-                        .font(.title)
+                        .font(.title2)
                         .fontWeight(.bold)
                     Text("AI-Powered Focus Assistant")
                         .font(.caption)
-                        .foregroundColor(.gray)
+                        .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color(.systemGray6))
                 
                 ScrollView {
-                    VStack(spacing: 20) {
-                        // Start Focus Session
-                        VStack(spacing: 16) {
+                    VStack(spacing: 16) {
+                        // Start Focus Session Card
+                        VStack(spacing: 12) {
                             Text("Ready to focus?")
                                 .font(.headline)
                             
                             NavigationLink(destination: NewSessionView()) {
-                                Label("Start Focus Session", systemImage: "play.circle.fill")
-                                    .frame(maxWidth: .infinity)
+                                HStack {
+                                    Image(systemName: "play.circle.fill")
+                                        .font(.title3)
+                                    Text("Start Focus Session")
+                                        .fontWeight(.semibold)
+                                    Spacer()
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .foregroundColor(.white)
+                                .padding(.vertical, 12)
+                                .padding(.horizontal, 16)
+                                .background(Color.blue)
+                                .cornerRadius(10)
                             }
-                            .buttonStyle(.borderedProminent)
-                            .tint(.blue)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color(.controlBackgroundColor))
+                        .padding(16)
+                        .background(Color(.systemGray6))
                         .cornerRadius(12)
                         
-                        // Status Info
+                        // Status Info Card
                         VStack(alignment: .leading, spacing: 12) {
                             Text("Status")
                                 .font(.headline)
                             
-                            HStack {
-                                Label("Ready to begin", systemImage: "circle.fill")
+                            HStack(spacing: 8) {
+                                Image(systemName: "circle.fill")
+                                    .font(.caption2)
                                     .foregroundColor(.green)
-                                    .font(.caption)
+                                Text("Ready to begin")
+                                    .font(.body)
                                 Spacer()
                             }
                             .padding(12)
-                            .background(Color(.controlBackgroundColor))
+                            .background(Color(.systemGray6))
                             .cornerRadius(8)
                         }
+                        .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         
-                        Spacer()
+                        Spacer(minLength: 20)
                     }
-                    .padding()
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
                 }
                 
                 Spacer()
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: SettingsView()) {
+                        Image(systemName: "gear")
+                            .font(.body)
+                            .foregroundColor(.primary)
+                    }
+                }
             }
         }
     }
 }
 
+class NewSessionViewModel: ObservableObject {
+    @Published var focusGoal = ""
+    @Published var durationMinutes: Double = 25
+    
+    var durationText: String {
+        "\(Int(durationMinutes))m"
+    }
+}
+
 struct NewSessionView: View {
     @Environment(\.dismiss) var dismiss
+    @StateObject private var viewModel = NewSessionViewModel()
     
     var body: some View {
-        VStack(spacing: 20) {
-            Text("New Focus Session")
-                .font(.headline)
-            
-            VStack(alignment: .leading, spacing: 12) {
-                Text("What's your focus goal?")
-                    .font(.caption)
-                    .foregroundColor(.gray)
-                
-                TextField("e.g., Complete project", text: .constant(""))
-                    .textFieldStyle(.roundedBorder)
+        Form {
+            Section("Focus Goal") {
+                TextField("What do you want to focus on?", text: $viewModel.focusGoal)
             }
             
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Duration: 25m")
-                    .font(.caption)
-                    .foregroundColor(.gray)
-                
-                Slider(value: .constant(0.5))
+            Section("Duration") {
+                HStack(spacing: 16) {
+                    Text(viewModel.durationText)
+                        .font(.headline)
+                        .frame(width: 40, alignment: .trailing)
+                    
+                    Slider(value: $viewModel.durationMinutes, in: 5...120, step: 5)
+                        .accentColor(.blue)
+                }
+                .padding(.vertical, 4)
             }
             
-            Button(action: {}) {
-                Text("Start Focus Session")
+            Section {
+                Button(action: {}) {
+                    HStack {
+                        Image(systemName: "play.circle.fill")
+                            .font(.body)
+                        Text("Start Focus Session")
+                            .fontWeight(.semibold)
+                    }
                     .frame(maxWidth: .infinity)
+                    .foregroundColor(.white)
+                    .padding(.vertical, 12)
+                    .background(Color.blue)
+                    .cornerRadius(8)
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
             }
-            .buttonStyle(.borderedProminent)
-            
-            Spacer()
         }
-        .padding()
+        .navigationTitle("New Session")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button("Cancel") {
+                    dismiss()
+                }
+            }
+        }
     }
 }
