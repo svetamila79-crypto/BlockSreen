@@ -34,7 +34,7 @@ struct DashboardView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color(.systemGray6))
+                        .background(Color(.controlBackgroundColor))
                         .cornerRadius(12)
                         
                         // Status Info
@@ -49,7 +49,7 @@ struct DashboardView: View {
                                 Spacer()
                             }
                             .padding(12)
-                            .background(Color(.systemGray6))
+                            .background(Color(.controlBackgroundColor))
                             .cornerRadius(8)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -60,14 +60,6 @@ struct DashboardView: View {
                 }
                 
                 Spacer()
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(destination: SettingsView()) {
-                        Image(systemName: "gear")
-                    }
-                }
             }
         }
     }
@@ -107,19 +99,5 @@ struct NewSessionView: View {
             Spacer()
         }
         .padding()
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Back") {
-                    dismiss()
-                }
-            }
-        }
     }
 }
-
-#if DEBUG
-#Preview {
-    DashboardView(dependencies: createMockDependencies())
-}
-#endif
