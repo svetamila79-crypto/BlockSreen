@@ -1,14 +1,7 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @State private var viewModel: DashboardViewModel
-    @State private var showNewSessionSheet = false
-    @State private var focusGoal = ""
-    @State private var focusDuration: TimeInterval = 25 * 60
-    
-    init(dependencies: AppDependencies) {
-        _viewModel = State(initialValue: DashboardViewModel(dependencies: dependencies))
-    }
+    let dependencies: AppDependencies
     
     var body: some View {
         NavigationStack {
@@ -27,73 +20,22 @@ struct DashboardView: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
-                        // Current Focus Session
-                        if let session = viewModel.currentSession {
-                            VStack(spacing: 16) {
-                                Text("Active Focus Session")
-                                    .font(.headline)
-                                
-                                VStack(spacing: 12) {
-                                    Text(session.goal)
-                                        .font(.title3)
-                                        .fontWeight(.semibold)
-                                    
-                                    Text(viewModel.formatTime(session.remainingTime))
-                                        .font(.system(size: 48, weight: .bold, design: .monospaced))
-                                        .foregroundColor(.blue)
-                                    
-                                    if !session.blockedApps.isEmpty {
-                                        VStack(alignment: .leading, spacing: 8) {
-                                            Text("Blocked Apps:")
-                                                .font(.caption)
-                                                .foregroundColor(.gray)
-                                            
-                                            VStack(alignment: .leading) {
-                                                ForEach(session.blockedApps) { app in
-                                                    Text(app.name)
-                                                        .font(.caption)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color(.systemGray6))
-                                .cornerRadius(12)
-                                
-                                Button(action: {
-                                    Task {
-                                        await viewModel.endFocusSession()
-                                    }
-                                }) {
-                                    Text("End Session")
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .tint(.red)
+                        // Start Focus Session
+                        VStack(spacing: 16) {
+                            Text("Ready to focus?")
+                                .font(.headline)
+                            
+                            NavigationLink(destination: NewSessionView()) {
+                                Label("Start Focus Session", systemImage: "play.circle.fill")
+                                    .frame(maxWidth: .infinity)
                             }
-                            .padding()
-                            .background(Color(.systemBlue).opacity(0.1))
-                            .cornerRadius(16)
-                        } else {
-                            // Start Focus Session
-                            VStack(spacing: 16) {
-                                Text("Ready to focus?")
-                                    .font(.headline)
-                                
-                                Button(action: { showNewSessionSheet = true }) {
-                                    Label("Start Focus Session", systemImage: "play.circle.fill")
-                                        .frame(maxWidth: .infinity)
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .tint(.blue)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color(.systemGray6))
-                            .cornerRadius(12)
+                            .buttonStyle(.borderedProminent)
+                            .tint(.blue)
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(.systemGray6))
+                        .cornerRadius(12)
                         
                         // Status Info
                         VStack(alignment: .leading, spacing: 12) {
@@ -101,8 +43,8 @@ struct DashboardView: View {
                                 .font(.headline)
                             
                             HStack {
-                                Label("Loading...", systemImage: "circle.fill")
-                                    .foregroundColor(.orange)
+                                Label("Ready to begin", systemImage: "circle.fill")
+                                    .foregroundColor(.green)
                                     .font(.caption)
                                 Spacer()
                             }
@@ -128,75 +70,51 @@ struct DashboardView: View {
                 }
             }
         }
-        .sheet(isPresented: $showNewSessionSheet) {
-            NewSessionSheet(
-                goal: $focusGoal,
-                duration: $focusDuration,
-                isPresented: $showNewSessionSheet,
-                onStart: {
-                    Task {
-                        await viewModel.startFocusSession(goal: focusGoal, duration: focusDuration)
-                        showNewSessionSheet = false
-                    }
-                }
-            )
-        }
     }
 }
 
-struct NewSessionSheet: View {
-    @Binding var goal: String
-    @Binding var duration: TimeInterval
-    @Binding var isPresented: Bool
-    var onStart: () -> Void
+struct NewSessionView: View {
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Text("New Focus Session")
-                    .font(.headline)
+        VStack(spacing: 20) {
+            Text("New Focus Session")
+                .font(.headline)
+            
+            VStack(alignment: .leading, spacing: 12) {
+                Text("What's your focus goal?")
+                    .font(.caption)
+                    .foregroundColor(.gray)
                 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("What's your focus goal?")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                    
-                    TextField("e.g., Complete project", text: $goal)
-                        .textFieldStyle(.roundedBorder)
-                }
-                
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Duration: \(formatTime(duration))")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                    
-                    Slider(value: $duration, in: 5*60...120*60, step: 60)
-                }
-                
-                Button(action: onStart) {
-                    Text("Start Focus Session")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(goal.trimmingCharacters(in: .whitespaces).isEmpty)
-                
-                Spacer()
+                TextField("e.g., Complete project", text: .constant(""))
+                    .textFieldStyle(.roundedBorder)
             }
-            .padding()
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") {
-                        isPresented = false
-                    }
+            
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Duration: 25m")
+                    .font(.caption)
+                    .foregroundColor(.gray)
+                
+                Slider(value: .constant(0.5))
+            }
+            
+            Button(action: {}) {
+                Text("Start Focus Session")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            
+            Spacer()
+        }
+        .padding()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Back") {
+                    dismiss()
                 }
             }
         }
-    }
-    
-    private func formatTime(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds) / 60
-        return "\(minutes)m"
     }
 }
 

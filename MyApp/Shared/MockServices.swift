@@ -137,11 +137,11 @@ class MockFocusHistoryService: FocusHistoryService {
     }
     
     func getTotalFocusTime(_ period: DateInterval) async -> TimeInterval {
-        getSessionsForPeriod(period).reduce(0) { $0 + $1.duration }
+        await getSessionsForPeriod(period).reduce(0) { $0 + $1.duration }
     }
     
     func getCompletionRate(_ period: DateInterval) async -> Double {
-        let sessionsInPeriod = getSessionsForPeriod(period)
+        let sessionsInPeriod = await getSessionsForPeriod(period)
         guard !sessionsInPeriod.isEmpty else { return 0 }
         let completed = sessionsInPeriod.filter { $0.status == .completed }.count
         return Double(completed) / Double(sessionsInPeriod.count)
