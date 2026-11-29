@@ -12,6 +12,9 @@
 - [x] Verified iOS project configuration
 - [x] Created GitHub repository at https://github.com/svetamila79-crypto/BlockSreen
 - [x] Initial commit pushed to main branch
+- [x] Fixed ContentView (removed broken Preview macro)
+- [x] Created `build.sh` script for sandboxed environments
+- [x] ✅ **BUILD VERIFIED — Project compiles successfully**
 
 ### In Progress
 - [ ] Reorganizing project structure
@@ -21,7 +24,7 @@
 ### Not Started
 - [ ] Service protocol definitions
 - [ ] Dashboard UI implementation
-- [ ] Build verification
+- [ ] Run on simulator/device
 
 ---
 
