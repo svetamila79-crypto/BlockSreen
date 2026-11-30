@@ -33,6 +33,11 @@ struct DashboardView: View {
                                     .font(.largeTitle.monospacedDigit())
                                     .accessibilityIdentifier("countdown")
                                     .onReceive(clock) { _ in sessions.expireIfNeeded() }
+                                if (session.activitySelection?.itemCount ?? 0) > 0 {
+                                    Label("App blocking on", systemImage: "shield.fill")
+                                } else {
+                                    Label("Timer only", systemImage: "timer")
+                                }
                                 Button("End Session", role: .destructive) {
                                     sessions.endSession(session.id)
                                 }
@@ -40,22 +45,7 @@ struct DashboardView: View {
                                 Text("Ready to focus?")
                                     .font(.headline)
 
-                                NavigationLink(destination: NewSessionView(sessions: sessions)) {
-                                    HStack {
-                                        Image(systemName: "play.circle.fill")
-                                            .font(.title3)
-                                        Text("Start Focus Session")
-                                            .fontWeight(.semibold)
-                                        Spacer()
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .foregroundColor(.white)
-                                    .padding(.vertical, 12)
-                                    .padding(.horizontal, 16)
-                                    .background(Color.blue)
-                                    .cornerRadius(10)
-                                }
-                                .accessibilityIdentifier("newSession")
+                                NewSessionView(sessions: sessions)
                             }
                         }
                         .padding(16)

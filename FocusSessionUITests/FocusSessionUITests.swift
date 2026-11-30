@@ -6,9 +6,11 @@ final class FocusSessionUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
-        app.buttons["newSession"].tap()
+        XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
         app.buttons["startSession"].tap()
         XCTAssertTrue(app.staticTexts["Focus session"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
+        XCTAssertTrue(app.staticTexts["Timer only"].exists)
         XCTAssertTrue(app.staticTexts["countdown"].exists)
         app.buttons["End Session"].tap()
     }
@@ -18,11 +20,11 @@ final class FocusSessionUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
-        app.buttons["newSession"].tap()
+        XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
         let start = app.buttons["startSession"]
         let slider = app.sliders["Session duration"]
         slider.adjust(toNormalizedSliderPosition: 0)
-        XCTAssertTrue(app.staticTexts["5 minutes"].exists)
+        XCTAssertEqual(slider.value as? String, "5 minutes")
         let goal = app.textFields["What do you want to focus on?"]
         goal.tap()
         goal.typeText("Read a chapter\n")
@@ -38,6 +40,6 @@ final class FocusSessionUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ready to begin"].waitForExistence(timeout: 5))
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.buttons["newSession"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["startSession"].waitForExistence(timeout: 5))
     }
 }

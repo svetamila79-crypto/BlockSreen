@@ -77,12 +77,12 @@ BlockScreen/
 
 ### Configuration
 
-The focus timer runs on both iPhone and iPad simulators. To verify it, start a session, close and reopen BlockScreen, and check that the original deadline still applies. **End Session** returns the dashboard to **Ready to begin**.
+The dashboard starts a 25-minute timer with one tap. You can also change the duration or add a goal before starting. The focus timer runs on both iPhone and iPad simulators. To verify it, start a session, close and reopen BlockScreen, and check that the original deadline still applies. **End Session** returns the dashboard to **Ready to begin**.
 
 To test app blocking on a physical iPhone or iPad:
 
 1. Set `BLOCKSCREEN_BUNDLE_ID` to your app’s registered bundle ID and select your development team for both `MyApp` and `FocusMonitor`. Both targets use the Family Controls entitlement.
-2. Install the signed app. In **New Session**, allow Screen Time access, select one app, choose five minutes, and start.
+2. Install the signed app. On the dashboard under **App blocking**, allow Screen Time access, select one app, choose five minutes, and start.
 3. Open the selected app and confirm that the system displays a shield. Leave BlockScreen closed, then open the selected app again after the deadline and confirm access returns. Repeat using **End Session** to verify early release.
 
 Apple requires Family Controls distribution approval for the app and its monitor extension before TestFlight or App Store distribution. [Apple’s entitlement instructions](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)
