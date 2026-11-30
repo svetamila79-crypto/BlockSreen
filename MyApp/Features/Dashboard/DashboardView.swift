@@ -28,7 +28,7 @@ struct DashboardView: View {
                         // Start Focus Session Card
                         VStack(spacing: 12) {
                             if let session = sessions.currentSession {
-                                Text(session.goal).font(.headline)
+                                Text(session.goal ?? "Focus session").font(.headline)
                                 Text(timerInterval: session.startTime...session.endTime, countsDown: true)
                                     .font(.largeTitle.monospacedDigit())
                                     .accessibilityIdentifier("countdown")

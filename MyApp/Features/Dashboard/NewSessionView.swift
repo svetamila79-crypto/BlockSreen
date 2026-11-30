@@ -12,9 +12,6 @@ struct NewSessionView: View {
 
     var body: some View {
         Form {
-            Section("Focus Goal") {
-                TextField("What do you want to focus on?", text: $goal)
-            }
             Section("Duration") {
                 Text("\(Int(duration)) minutes")
                 Slider(value: $duration, in: 5...120, step: 5)
@@ -35,11 +32,14 @@ struct NewSessionView: View {
             } footer: {
                 Text("Leave the selection empty to use the focus timer on its own.")
             }
+            Section("Focus goal (optional)") {
+                TextField("What do you want to focus on?", text: $goal)
+            }
             Section {
                 Button("Start Focus Session") {
                     do {
                         try sessions.startSession(FocusSession(
-                            goal: goal.trimmingCharacters(in: .whitespacesAndNewlines),
+                            goal: goal,
                             duration: duration * 60,
                             activitySelection: selection.itemCount > 0 ? selection : nil
                         ))
@@ -49,7 +49,7 @@ struct NewSessionView: View {
                     }
                 }
                 .accessibilityIdentifier("startSession")
-                .disabled(goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sessions.currentSession != nil)
+                .disabled(sessions.currentSession != nil)
             }
         }
         .navigationTitle("New Session")

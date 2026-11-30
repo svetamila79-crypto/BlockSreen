@@ -8,7 +8,7 @@ enum FocusSessionError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .alreadyActive: return "A focus session is already running."
-        case .invalidSession: return "Enter a focus goal and select a duration."
+        case .invalidSession: return "Select a duration that ends in the future."
         case .tooManyItems: return "Choose up to 50 apps, 50 categories, and 50 websites per session."
         case .permissionRequired: return "Allow Screen Time access to block the selected apps."
         }
@@ -44,8 +44,7 @@ final class FocusSessionStore: ObservableObject, FocusSessionLifecycle {
     func startSession(_ session: FocusSession) throws {
         expireIfNeeded()
         guard currentSession == nil else { throw FocusSessionError.alreadyActive }
-        guard !session.goal.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              session.duration > 0, session.endTime > now() else { throw FocusSessionError.invalidSession }
+        guard session.duration > 0, session.endTime > now() else { throw FocusSessionError.invalidSession }
 
         var active = session
         active.status = .active

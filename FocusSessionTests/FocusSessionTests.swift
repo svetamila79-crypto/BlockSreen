@@ -14,13 +14,14 @@ final class FocusSessionTests: XCTestCase {
         var now = start
         func load() -> FocusSessionStore { FocusSessionStore(defaults: defaults, now: { now }) }
 
-        let session = FocusSession(goal: "Read", startTime: start, duration: 300)
+        let session = FocusSession(goal: " \n ", startTime: start, duration: 300)
         let original = load()
         try original.startSession(session)
         XCTAssertThrowsError(try original.startSession(session))
         now = start.addingTimeInterval(120)
         let restored = load()
         XCTAssertEqual(restored.currentSession?.id, session.id)
+        XCTAssertNil(restored.currentSession?.goal)
         XCTAssertEqual(restored.currentSession?.endTime, start.addingTimeInterval(300))
 
         now = session.endTime

@@ -17,7 +17,7 @@ enum FocusSessionStatus: Codable, Equatable {
 
 struct FocusSession: Identifiable, Codable, Equatable {
     let id: UUID
-    let goal: String
+    let goal: String?
     let startTime: Date
     let duration: TimeInterval
     let blockedApps: [AppIdentifier]
@@ -39,7 +39,7 @@ struct FocusSession: Identifiable, Codable, Equatable {
     
     init(
         id: UUID = UUID(),
-        goal: String,
+        goal: String? = nil,
         startTime: Date = Date(),
         duration: TimeInterval,
         blockedApps: [AppIdentifier] = [],
@@ -47,7 +47,8 @@ struct FocusSession: Identifiable, Codable, Equatable {
         status: FocusSessionStatus = .idle
     ) {
         self.id = id
-        self.goal = goal
+        let trimmedGoal = goal?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self.goal = trimmedGoal.isEmpty ? nil : trimmedGoal
         self.startTime = startTime
         self.duration = duration
         self.blockedApps = blockedApps
