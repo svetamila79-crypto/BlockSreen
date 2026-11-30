@@ -2,7 +2,9 @@ import FamilyControls
 import SwiftUI
 
 struct ScreenTimeAccessView<AuthorizedContent: View>: View {
+    #if !targetEnvironment(simulator)
     @ObservedObject private var authorization = AuthorizationCenter.shared
+    #endif
     @State private var requesting = false
     @State private var errorMessage: String?
     @ViewBuilder var authorizedContent: () -> AuthorizedContent

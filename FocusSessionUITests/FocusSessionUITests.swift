@@ -22,12 +22,13 @@ final class FocusSessionUITests: XCTestCase {
         if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
         XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
         let start = app.buttons["startSession"]
+        let goal = app.textFields["What do you want to focus on?"]
+        goal.tap()
+        app.typeText("Read a chapter\n")
+        XCTAssertEqual(goal.value as? String, "Read a chapter")
         let slider = app.sliders["Session duration"]
         slider.adjust(toNormalizedSliderPosition: 0)
         XCTAssertEqual(slider.value as? String, "5 minutes")
-        let goal = app.textFields["What do you want to focus on?"]
-        goal.tap()
-        goal.typeText("Read a chapter\n")
         start.tap()
         XCTAssertTrue(app.staticTexts["Read a chapter"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["countdown"].exists)
@@ -41,5 +42,15 @@ final class FocusSessionUITests: XCTestCase {
         app.terminate()
         app.launch()
         XCTAssertTrue(app.buttons["startSession"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testTappingGoalLabelAcceptsTyping() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
+        app.staticTexts["Focus goal (optional)"].tap()
+        app.typeText("Plan tomorrow")
+        XCTAssertEqual(app.textFields["What do you want to focus on?"].value as? String, "Plan tomorrow")
     }
 }

@@ -8,6 +8,7 @@ struct NewSessionView: View {
     @State private var selection = FamilyActivitySelection()
     @State private var picking = false
     @State private var errorMessage: String?
+    @FocusState private var editingGoal: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,10 +35,19 @@ struct NewSessionView: View {
             }
 
             Divider()
-            Text("Focus goal (optional)")
-            TextField("What do you want to focus on?", text: $goal)
-                .textFieldStyle(.roundedBorder)
-                .submitLabel(.done)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Focus goal (optional)")
+                TextField("What do you want to focus on?", text: $goal)
+                    .textFieldStyle(.plain)
+                    .focused($editingGoal)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 8))
+                    .submitLabel(.done)
+                    .onSubmit { editingGoal = false }
+            }
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture().onEnded { editingGoal = true })
 
             Button {
                 do {
@@ -58,7 +68,9 @@ struct NewSessionView: View {
             .accessibilityIdentifier("startSession")
             .disabled(sessions.currentSession != nil)
         }
+        #if !targetEnvironment(simulator)
         .familyActivityPicker(isPresented: $picking, selection: $selection)
+        #endif
         .alert("Couldn’t start session", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) { Button("OK") {} } message: { Text(errorMessage ?? "") }
