@@ -3,6 +3,7 @@ import SwiftUI
 struct ActiveTimerView: View {
     let session: FocusSession
     let endSession: () -> Void
+    @State private var showingSettings = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -44,6 +45,19 @@ struct ActiveTimerView: View {
                 .frame(minHeight: geometry.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                showingSettings = true
+            } label: {
+                Text("Settings")
+                    .frame(minWidth: 88, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsView()
         }
         .background {
             LinearGradient(colors: [Color.blue.opacity(0.12), Color(uiColor: .systemBackground)],

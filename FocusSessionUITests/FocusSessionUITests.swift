@@ -13,6 +13,15 @@ final class FocusSessionUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["startSession"].waitForExistence(timeout: 5))
+
+        app.buttons["startSession"].tap()
+        XCTAssertTrue(app.staticTexts["countdown"].waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(settings.frame.midY, app.frame.height * 0.8)
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.staticTexts["countdown"].waitForExistence(timeout: 5))
+        app.buttons["End Session"].tap()
     }
 
     @MainActor
