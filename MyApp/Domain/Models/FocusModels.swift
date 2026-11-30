@@ -1,3 +1,4 @@
+import FamilyControls
 import Foundation
 
 // MARK: - Focus Session State
@@ -20,14 +21,13 @@ struct FocusSession: Identifiable, Codable, Equatable {
     let startTime: Date
     let duration: TimeInterval
     let blockedApps: [AppIdentifier]
+    let activitySelection: FamilyActivitySelection?
     var status: FocusSessionStatus
     var breakEndTime: Date?
     
-    var remainingTime: TimeInterval {
-        let elapsed = Date().timeIntervalSince(startTime)
-        let remaining = max(0, duration - elapsed)
-        return remaining
-    }
+    var endTime: Date { startTime.addingTimeInterval(duration) }
+
+    var remainingTime: TimeInterval { max(0, endTime.timeIntervalSinceNow) }
     
     var isActive: Bool {
         status == .active
@@ -43,6 +43,7 @@ struct FocusSession: Identifiable, Codable, Equatable {
         startTime: Date = Date(),
         duration: TimeInterval,
         blockedApps: [AppIdentifier] = [],
+        activitySelection: FamilyActivitySelection? = nil,
         status: FocusSessionStatus = .idle
     ) {
         self.id = id
@@ -50,6 +51,7 @@ struct FocusSession: Identifiable, Codable, Equatable {
         self.startTime = startTime
         self.duration = duration
         self.blockedApps = blockedApps
+        self.activitySelection = activitySelection
         self.status = status
     }
 }

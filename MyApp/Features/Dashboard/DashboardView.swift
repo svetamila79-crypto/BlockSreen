@@ -2,7 +2,9 @@ import SwiftUI
 import Combine
 
 struct DashboardView: View {
-    let dependencies: AppDependencies
+    @ObservedObject var sessions: FocusSessionStore
+    @Environment(\.scenePhase) private var scenePhase
+    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     
     var body: some View {
         NavigationStack {
@@ -25,23 +27,35 @@ struct DashboardView: View {
                     VStack(spacing: 16) {
                         // Start Focus Session Card
                         VStack(spacing: 12) {
-                            Text("Ready to focus?")
-                                .font(.headline)
-                            
-                            NavigationLink(destination: NewSessionView()) {
-                                HStack {
-                                    Image(systemName: "play.circle.fill")
-                                        .font(.title3)
-                                    Text("Start Focus Session")
-                                        .fontWeight(.semibold)
-                                    Spacer()
+                            if let session = sessions.currentSession {
+                                Text(session.goal).font(.headline)
+                                Text(timerInterval: session.startTime...session.endTime, countsDown: true)
+                                    .font(.largeTitle.monospacedDigit())
+                                    .accessibilityIdentifier("countdown")
+                                    .onReceive(clock) { _ in sessions.expireIfNeeded() }
+                                Button("End Session", role: .destructive) {
+                                    sessions.endSession(session.id)
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .foregroundColor(.white)
-                                .padding(.vertical, 12)
-                                .padding(.horizontal, 16)
-                                .background(Color.blue)
-                                .cornerRadius(10)
+                            } else {
+                                Text("Ready to focus?")
+                                    .font(.headline)
+
+                                NavigationLink(destination: NewSessionView(sessions: sessions)) {
+                                    HStack {
+                                        Image(systemName: "play.circle.fill")
+                                            .font(.title3)
+                                        Text("Start Focus Session")
+                                            .fontWeight(.semibold)
+                                        Spacer()
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .foregroundColor(.white)
+                                    .padding(.vertical, 12)
+                                    .padding(.horizontal, 16)
+                                    .background(Color.blue)
+                                    .cornerRadius(10)
+                                }
+                                .accessibilityIdentifier("newSession")
                             }
                         }
                         .padding(16)
@@ -57,7 +71,7 @@ struct DashboardView: View {
                                 Image(systemName: "circle.fill")
                                     .font(.caption2)
                                     .foregroundColor(.green)
-                                Text("Ready to begin")
+                                Text(sessions.currentSession == nil ? "Ready to begin" : "Session in progress")
                                     .font(.body)
                                 Spacer()
                             }
@@ -87,66 +101,16 @@ struct DashboardView: View {
                 }
             }
         }
-    }
-}
-
-class NewSessionViewModel: ObservableObject {
-    @Published var focusGoal = ""
-    @Published var durationMinutes: Double = 25
-    
-    var durationText: String {
-        "\(Int(durationMinutes))m"
-    }
-}
-
-struct NewSessionView: View {
-    @Environment(\.dismiss) var dismiss
-    @StateObject private var viewModel = NewSessionViewModel()
-    
-    var body: some View {
-        Form {
-            Section("Focus Goal") {
-                TextField("What do you want to focus on?", text: $viewModel.focusGoal)
-            }
-            
-            Section("Duration") {
-                HStack(spacing: 16) {
-                    Text(viewModel.durationText)
-                        .font(.headline)
-                        .frame(width: 40, alignment: .trailing)
-                    
-                    Slider(value: $viewModel.durationMinutes, in: 5...120, step: 5)
-                        .accentColor(.blue)
-                }
-                .padding(.vertical, 4)
-            }
-            
-            Section {
-                Button(action: {}) {
-                    HStack {
-                        Image(systemName: "play.circle.fill")
-                            .font(.body)
-                        Text("Start Focus Session")
-                            .fontWeight(.semibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .foregroundColor(.white)
-                    .padding(.vertical, 12)
-                    .background(Color.blue)
-                    .cornerRadius(8)
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(Color.clear)
-            }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { sessions.refresh() }
         }
-        .navigationTitle("New Session")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("Cancel") {
-                    dismiss()
-                }
-            }
+        .alert("Focus session", isPresented: Binding(
+            get: { sessions.recoveryMessage != nil },
+            set: { if !$0 { sessions.recoveryMessage = nil } }
+        )) {
+            Button("OK") { sessions.recoveryMessage = nil }
+        } message: {
+            Text(sessions.recoveryMessage ?? "")
         }
     }
 }

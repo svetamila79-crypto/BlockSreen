@@ -2,11 +2,11 @@ import SwiftUI
 
 @main
 struct BlockScreenApp: App {
-    private let dependencies = createMockDependencies()
-    
+    @StateObject private var sessions = FocusSessionStore()
+
     var body: some Scene {
         WindowGroup {
-            DashboardView(dependencies: dependencies)
+            DashboardView(sessions: sessions)
         }
     }
 }

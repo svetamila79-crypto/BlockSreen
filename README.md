@@ -54,7 +54,7 @@ BlockScreen/
 ### Requirements
 
 - **Xcode** 27.2 or later
-- **iOS** 16.0 or later (iOS 18.1+ for AI features)
+- **iOS or iPadOS** 27.2 or later for the current Xcode target
 - **Swift** 6.0 or later
 - Apple Developer account (for FamilyControls entitlement)
 
@@ -77,13 +77,15 @@ BlockScreen/
 
 ### Configuration
 
-Before running on a physical device:
+The focus timer runs on both iPhone and iPad simulators. To verify it, start a session, close and reopen BlockScreen, and check that the original deadline still applies. **End Session** returns the dashboard to **Ready to begin**.
 
-1. Update the team ID in Xcode Build Settings
-2. Request FamilyControls entitlement from Apple Developer account
-3. Configure provisioning profiles
+To test app blocking on a physical iPhone or iPad:
 
-See [docs/Progress.md](docs/Progress.md) for manual configuration steps.
+1. Set `BLOCKSCREEN_BUNDLE_ID` to your app’s registered bundle ID and select your development team for both `MyApp` and `FocusMonitor`. Both targets use the Family Controls entitlement.
+2. Install the signed app. In **New Session**, allow Screen Time access, select one app, choose five minutes, and start.
+3. Open the selected app and confirm that the system displays a shield. Leave BlockScreen closed, then open the selected app again after the deadline and confirm access returns. Repeat using **End Session** to verify early release.
+
+Apple requires Family Controls distribution approval for the app and its monitor extension before TestFlight or App Store distribution. [Apple’s entitlement instructions](https://developer.apple.com/documentation/familycontrols/requesting-the-family-controls-entitlement)
 
 ## Development Phases
 
@@ -99,7 +101,7 @@ The project is built incrementally across 7 phases:
 | 6 | Voice, stats, polish | 4-5h |
 | 7 | App Store release | 2-3h |
 
-**Current Status:** Phase 1 (Foundation)
+**Current status** — Focus sessions support a countdown, relaunch recovery, and early completion. The Screen Time integration requires a signed physical device for end-to-end verification.
 
 See [docs/DevelopmentPlan.md](docs/DevelopmentPlan.md) for detailed roadmap.
 

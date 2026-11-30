@@ -18,12 +18,15 @@ protocol AppBlockingService {
 
 // MARK: - Focus Session Service
 
-protocol FocusSessionService {
+protocol FocusSessionLifecycle {
     func startSession(_ session: FocusSession) async throws
     func endSession(_ id: UUID) async throws
+    func getCurrentSession() async -> FocusSession?
+}
+
+protocol FocusSessionService: FocusSessionLifecycle {
     func pauseSession(_ id: UUID) async throws
     func resumeSession(_ id: UUID) async throws
-    func getCurrentSession() async -> FocusSession?
 }
 
 // MARK: - Focus Schedule Service

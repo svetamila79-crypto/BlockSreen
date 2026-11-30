@@ -7,13 +7,7 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 Section("Authorization") {
-                    HStack {
-                        Text("Screen Time Access")
-                        Spacer()
-                        Text("Pending")
-                            .foregroundColor(.orange)
-                            .font(.caption)
-                    }
+                    ScreenTimeAccessView { EmptyView() }
                 }
                 
                 Section("Preferences") {
