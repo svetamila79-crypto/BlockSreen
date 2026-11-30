@@ -9,7 +9,7 @@ final class FocusSessionUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
         app.buttons["startSession"].tap()
         XCTAssertTrue(app.staticTexts["Focus session"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["BlockScreen"].exists)
+        XCTAssertFalse(app.staticTexts["BlockScreen"].exists)
         XCTAssertTrue(app.staticTexts["Timer only"].exists)
         XCTAssertTrue(app.staticTexts["countdown"].exists)
         app.buttons["End Session"].tap()
@@ -32,6 +32,11 @@ final class FocusSessionUITests: XCTestCase {
         start.tap()
         XCTAssertTrue(app.staticTexts["Read a chapter"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["countdown"].exists)
+
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Active focus timer"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
 
         app.terminate()
         app.launch()

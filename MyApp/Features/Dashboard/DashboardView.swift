@@ -7,6 +7,28 @@ struct DashboardView: View {
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     
     var body: some View {
+        Group {
+            if let session = sessions.currentSession {
+                ActiveTimerView(session: session) { sessions.endSession(session.id) }
+                    .onReceive(clock) { _ in sessions.expireIfNeeded() }
+            } else {
+                dashboard
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { sessions.refresh() }
+        }
+        .alert("Focus session", isPresented: Binding(
+            get: { sessions.recoveryMessage != nil },
+            set: { if !$0 { sessions.recoveryMessage = nil } }
+        )) {
+            Button("OK") { sessions.recoveryMessage = nil }
+        } message: {
+            Text(sessions.recoveryMessage ?? "")
+        }
+    }
+
+    private var dashboard: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Header
@@ -27,26 +49,9 @@ struct DashboardView: View {
                     VStack(spacing: 16) {
                         // Start Focus Session Card
                         VStack(spacing: 12) {
-                            if let session = sessions.currentSession {
-                                Text(session.goal ?? "Focus session").font(.headline)
-                                Text(timerInterval: session.startTime...session.endTime, countsDown: true)
-                                    .font(.largeTitle.monospacedDigit())
-                                    .accessibilityIdentifier("countdown")
-                                    .onReceive(clock) { _ in sessions.expireIfNeeded() }
-                                if (session.activitySelection?.itemCount ?? 0) > 0 {
-                                    Label("App blocking on", systemImage: "shield.fill")
-                                } else {
-                                    Label("Timer only", systemImage: "timer")
-                                }
-                                Button("End Session", role: .destructive) {
-                                    sessions.endSession(session.id)
-                                }
-                            } else {
-                                Text("Ready to focus?")
-                                    .font(.headline)
-
-                                NewSessionView(sessions: sessions)
-                            }
+                            Text("Ready to focus?")
+                                .font(.headline)
+                            NewSessionView(sessions: sessions)
                         }
                         .padding(16)
                         .background(Color(.systemGray6))
@@ -61,7 +66,7 @@ struct DashboardView: View {
                                 Image(systemName: "circle.fill")
                                     .font(.caption2)
                                     .foregroundColor(.green)
-                                Text(sessions.currentSession == nil ? "Ready to begin" : "Session in progress")
+                                Text("Ready to begin")
                                     .font(.body)
                                 Spacer()
                             }
@@ -90,17 +95,6 @@ struct DashboardView: View {
                     }
                 }
             }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { sessions.refresh() }
-        }
-        .alert("Focus session", isPresented: Binding(
-            get: { sessions.recoveryMessage != nil },
-            set: { if !$0 { sessions.recoveryMessage = nil } }
-        )) {
-            Button("OK") { sessions.recoveryMessage = nil }
-        } message: {
-            Text(sessions.recoveryMessage ?? "")
         }
     }
 }
