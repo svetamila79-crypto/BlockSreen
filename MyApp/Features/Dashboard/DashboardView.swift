@@ -82,19 +82,14 @@ struct DashboardView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                 }
-                
-                Spacer()
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: SettingsView()) {
-                        Image(systemName: "gear")
-                            .font(.body)
-                            .foregroundColor(.primary)
-                    }
+
+                NavigationLink(destination: SettingsView()) {
+                    Text("Settings")
+                        .frame(minWidth: 88, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

@@ -2,6 +2,20 @@ import XCTest
 
 final class FocusSessionUITests: XCTestCase {
     @MainActor
+    func testSettingsLinkAtBottomOpensAndReturns() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
+        let settings = app.buttons["Settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(settings.frame.midY, app.frame.height * 0.8)
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["startSession"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testStartWithoutEnteringAGoal() {
         let app = XCUIApplication()
         app.launch()
