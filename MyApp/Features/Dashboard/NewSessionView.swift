@@ -4,16 +4,20 @@ import SwiftUI
 struct NewSessionView: View {
     @ObservedObject var sessions: FocusSessionStore
     @State private var goal = ""
-    @State private var duration = 25.0
+    @AppStorage(UserPreferences.durationMinutesKey) private var defaultMinutes = UserPreferences.initialMinutes
+    @State private var sessionMinutes: Double?
     @State private var selection = FamilyActivitySelection()
     @State private var picking = false
     @State private var errorMessage: String?
     @FocusState private var editingGoal: Bool
 
+    private var duration: Double { sessionMinutes ?? defaultMinutes }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             LabeledContent("Duration") { Text("\(Int(duration)) minutes") }
-            Slider(value: $duration, in: 5...120, step: 5)
+            Slider(value: Binding(get: { duration }, set: { sessionMinutes = $0 }),
+                   in: UserPreferences.minuteRange, step: UserPreferences.minuteStep)
                 .accessibilityLabel("Session duration")
                 .accessibilityValue("\(Int(duration)) minutes")
 
@@ -68,6 +72,7 @@ struct NewSessionView: View {
             .accessibilityIdentifier("startSession")
             .disabled(sessions.currentSession != nil)
         }
+        .onChange(of: defaultMinutes) { _, _ in sessionMinutes = nil }
         #if !targetEnvironment(simulator)
         .familyActivityPicker(isPresented: $picking, selection: $selection)
         #endif

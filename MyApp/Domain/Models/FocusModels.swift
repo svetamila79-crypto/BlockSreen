@@ -137,7 +137,12 @@ struct AgentToolInvocation: Equatable {
 // MARK: - User Preferences
 
 struct UserPreferences: Codable {
-    var defaultFocusDuration: TimeInterval = 25 * 60
+    static let durationMinutesKey = "defaultFocusDurationMinutes"
+    static let initialMinutes = 25.0
+    static let minuteRange = 5.0...120.0
+    static let minuteStep = 5.0
+
+    var defaultFocusDuration: TimeInterval = initialMinutes * 60
     var allowNotifications: Bool = true
     var soundEnabled: Bool = true
     var darkModeEnabled: Bool = false

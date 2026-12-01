@@ -77,7 +77,7 @@ BlockScreen/
 
 ### Configuration
 
-The dashboard starts a 25-minute timer with one tap. You can also change the duration or add a goal before starting. The focus timer runs on both iPhone and iPad simulators. To verify it, start a session, close and reopen BlockScreen, and check that the original deadline still applies. **End Session** returns the dashboard to **Ready to begin**.
+The dashboard starts a timer using the duration saved in **Settings → Default Focus Duration**. It starts at 25 minutes and can be set to 5–120 minutes in five-minute steps. You can also adjust a single session’s duration or add a goal on the dashboard. The focus timer runs on both iPhone and iPad simulators. To verify it, start a session, close and reopen BlockScreen, and check that the original deadline still applies. **End Session** returns the dashboard to **Ready to begin**.
 
 To test app blocking on a physical iPhone or iPad:
 

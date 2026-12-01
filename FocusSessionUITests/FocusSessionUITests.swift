@@ -2,6 +2,26 @@ import XCTest
 
 final class FocusSessionUITests: XCTestCase {
     @MainActor
+    func testDefaultDurationAppliesAndPersists() {
+        let app = XCUIApplication()
+        app.launch()
+        if app.buttons["End Session"].exists { app.buttons["End Session"].tap() }
+        app.sliders["Session duration"].adjust(toNormalizedSliderPosition: 1)
+        app.buttons["Settings"].tap()
+        let preference = app.sliders["Default focus duration"]
+        preference.adjust(toNormalizedSliderPosition: 1)
+        preference.adjust(toNormalizedSliderPosition: 0)
+        XCTAssertEqual(preference.value as? String, "5 minutes")
+        app.buttons["Done"].tap()
+        let duration = app.sliders["Session duration"]
+        XCTAssertEqual(duration.value as? String, "5 minutes")
+        duration.adjust(toNormalizedSliderPosition: 1)
+        app.terminate()
+        app.launch()
+        XCTAssertEqual(duration.value as? String, "5 minutes")
+    }
+
+    @MainActor
     func testSettingsLinkAtBottomOpensAndReturns() {
         let app = XCUIApplication()
         app.launch()

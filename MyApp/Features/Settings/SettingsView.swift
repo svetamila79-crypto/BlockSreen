@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
+    @AppStorage(UserPreferences.durationMinutesKey) private var defaultMinutes = UserPreferences.initialMinutes
     
     var body: some View {
         NavigationStack {
@@ -11,8 +12,11 @@ struct SettingsView: View {
                 }
                 
                 Section("Preferences") {
-                    NavigationLink("Default Focus Duration") {
-                        Text("25 minutes")
+                    VStack(alignment: .leading) {
+                        LabeledContent("Default Focus Duration") { Text("\(Int(defaultMinutes)) minutes") }
+                        Slider(value: $defaultMinutes, in: UserPreferences.minuteRange, step: UserPreferences.minuteStep)
+                            .accessibilityLabel("Default focus duration")
+                            .accessibilityValue("\(Int(defaultMinutes)) minutes")
                     }
                     
                     Toggle("Notifications", isOn: .constant(true))
