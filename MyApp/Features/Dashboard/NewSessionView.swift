@@ -41,17 +41,22 @@ struct NewSessionView: View {
             Divider()
             VStack(alignment: .leading, spacing: 6) {
                 Text("Focus goal (optional)")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { editingGoal = true }
                 TextField("What do you want to focus on?", text: $goal)
                     .textFieldStyle(.plain)
                     .focused($editingGoal)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(.background, in: RoundedRectangle(cornerRadius: 8))
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(.background)
+                            .onTapGesture { editingGoal = true }
+                    }
                     .submitLabel(.done)
                     .onSubmit { editingGoal = false }
             }
-            .contentShape(Rectangle())
-            .simultaneousGesture(TapGesture().onEnded { editingGoal = true })
 
             Button {
                 do {
